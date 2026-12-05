@@ -3,7 +3,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { allowMethods } from "@workspace/types/dashboard";
 import DeleteButton from "./delete-button";
-import { Method } from "@/module/method/route/type";
+import { Method } from "@/type";
 
 export default function ApiListTable({ api }: { api: { api: string; method: allowMethods }[] }) {
     const router = useRouter();

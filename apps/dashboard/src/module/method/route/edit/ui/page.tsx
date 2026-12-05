@@ -5,8 +5,8 @@ import Loader from "@/components/loader";
 import { useAllApi } from "@/module/all-api/provider/all-api";
 import Builder from "@/module/method/route/builder/ui/page";
 import type { apiData, apiType } from "@workspace/types/api-type";
-import type { Method } from "../../type";
-import { methods } from "../../constant";
+import type { Method } from "../../../../../type";
+import { methods } from "../../../../../constant";
 
 export default function Editor({ params }: { params: Promise<{ method: string; route: string }> }) {
     const { deleteApi, getApi, patchApi, postApi, putApi, loading } = useAllApi();

@@ -2,12 +2,12 @@
 
 import { useContext } from "react";
 import { createContext } from "react";
-import { BodyEntry, GetCookieEntry, Method, QueryEntry, SetCookieEntry } from "../../type";
+import { BodyEntry, GetCookieEntry, Method, QueryEntry, SetCookieEntry } from "../../../../../type";
 import { apiData } from "@workspace/types/api-type";
 import { bodyFieldsToRecord, getCookieFieldsToRecord, queryFieldsToRecord, setCookieFieldsToRecord } from "../util/fields-to-record";
 import readYaml from "@/lib/read-ymal";
 import { yamlSaver } from "@/lib/save-yaml";
-import { path } from "../../constant";
+import { path } from "../../../../../constant";
 
 type saveDataPropsType = {
     route: string;

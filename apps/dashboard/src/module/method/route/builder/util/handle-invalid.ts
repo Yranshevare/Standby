@@ -1,7 +1,7 @@
-import type { ErrorConfig } from "../../type";
-import type { QueryEntry } from "../../type";
-import type { BodyEntry } from "../../type";
-import type { GetCookieEntry } from "../../type";
+import type { ErrorConfig } from "../../../../../type";
+import type { QueryEntry } from "../../../../../type";
+import type { BodyEntry } from "../../../../../type";
+import type { GetCookieEntry } from "../../../../../type";
 import isValidErrorBody from "./isValidErrorBody";
 
 function hasInvalidErrorBody(error?: ErrorConfig): boolean {

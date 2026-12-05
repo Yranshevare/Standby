@@ -5,7 +5,7 @@ import SelectInput from "./components/SelectInput";
 import Toggle from "./components/Toggle";
 import ErrorEditor from "./components/ErrorEditor";
 import makeError from "../util/makeError";
-import { QueryEntry } from "../../type";
+import { QueryEntry } from "../../../../../type";
 import { removeArrayField, renameArrayField, updateArrayField } from "../util/array-field";
 
 export default function Query({

@@ -3,7 +3,7 @@ import TextInput from "./components/TextInput";
 import { Trash2 } from "lucide-react";
 import SelectInput from "./components/SelectInput";
 import Toggle from "./components/Toggle";
-import { SetCookieEntry } from "../../type";
+import { SetCookieEntry } from "../../../../../type";
 import { removeArrayField, renameArrayField, updateArrayField } from "../util/array-field";
 
 export default function SetCookies({

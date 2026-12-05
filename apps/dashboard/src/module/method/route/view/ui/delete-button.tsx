@@ -17,7 +17,7 @@ import { toast } from "@/components/ui/toast";
 import { Trash2, AlertTriangle, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { Method } from "../../type";
+import { Method } from "../../../../../type";
 import { useAllApi } from "@/module/all-api/provider/all-api";
 
 export default function DeleteButton({method, api}: {method: Method, api: string}) {

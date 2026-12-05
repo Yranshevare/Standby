@@ -10,9 +10,9 @@ import { apiType } from "@workspace/types/api-type";
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
 import { GET_PATH, POST_PATH, PUT_PATH, PATCH_PATH, DELETE_PATH } from "@workspace/util/constant";
 import { allowMethods, apiListType } from "@workspace/types/dashboard";
-import { Method } from "@/module/method/route/type";
+import { Method } from "@/type";
 import { yamlSaver } from "@/lib/save-yaml";
-import { path } from "@/module/method/route/constant";
+import { path } from "@/constant";
 
 type contextType = {
     // api: { id: number; api: string; method: string }[];

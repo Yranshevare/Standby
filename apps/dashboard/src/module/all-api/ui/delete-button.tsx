@@ -18,7 +18,7 @@ import { Trash2, AlertTriangle, LoaderCircle, DatabaseX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { useAllApi } from "@/module/all-api/provider/all-api";
-import { Method } from "@/module/method/route/type";
+import { Method } from "@/type";
 
 export default function DeleteButton({ method, api }: { method: Method; api: string }) {
     const [open, setOpen] = useState(false);

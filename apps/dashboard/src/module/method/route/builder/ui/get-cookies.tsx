@@ -5,7 +5,7 @@ import TextInput from "./components/TextInput";
 import Toggle from "./components/Toggle";
 import makeError from "../util/makeError";
 import ErrorEditor from "./components/ErrorEditor";
-import { GetCookieEntry } from "../../type";
+import { GetCookieEntry } from "../../../../../type";
 import { removeArrayField, renameArrayField, updateArrayField } from "../util/array-field";
 
 export default function GetCookies({

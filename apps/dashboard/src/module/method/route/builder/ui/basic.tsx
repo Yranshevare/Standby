@@ -3,8 +3,8 @@ import Section from "./components/Section";
 import TextInput from "./components/TextInput";
 import SelectInput from "./components/SelectInput";
 import { Globe, Settings2 } from "lucide-react";
-import { Method } from "../../type";
-import { methods } from "../../constant";
+import { Method } from "../../../../../type";
+import { methods } from "../../../../../constant";
 
 export default function Basic({
     method,

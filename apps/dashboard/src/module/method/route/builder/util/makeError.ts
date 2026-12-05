@@ -1,4 +1,4 @@
-import { ErrorConfig } from "../../type";
+import { ErrorConfig } from "../../../../../type";
 
 const defaultError: ErrorConfig = {
     body: "",

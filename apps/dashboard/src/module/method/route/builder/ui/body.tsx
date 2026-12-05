@@ -10,7 +10,7 @@ import AddFieldButton from "./components/AddFieldButton";
 import makeError from "../util/makeError";
 import { addArrayField, duplicateFieldKeys, removeArrayField, renameArrayField, updateArrayField } from "../util/array-field";
 
-import { BodyEntry, FieldType } from "../../type";
+import { BodyEntry, FieldType } from "../../../../../type";
 
 type BodyProps = {
     field: BodyEntry;

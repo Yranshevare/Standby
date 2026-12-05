@@ -1,4 +1,4 @@
-import { BodyEntry } from "../../type";
+import { BodyEntry } from "../../../../../type";
 import { duplicateFieldKeys } from "./array-field";
 
 function hasDuplicateKeys(fields: { key: string }[]): boolean {

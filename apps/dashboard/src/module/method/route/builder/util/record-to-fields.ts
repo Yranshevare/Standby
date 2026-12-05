@@ -1,5 +1,5 @@
 import type { apiData } from "@workspace/types/api-type";
-import type { BodyEntry, GetCookieEntry, QueryEntry, SetCookieEntry } from "../../type";
+import type { BodyEntry, GetCookieEntry, QueryEntry, SetCookieEntry } from "../../../../../type";
 import makeError from "./makeError";
 
 export function recordToFields(data: apiData) {

@@ -1,12 +1,12 @@
 
-import type { QueryEntry } from "../../type";
+import type { QueryEntry } from "../../../../../type";
 import type { query as ApiQuery } from "@workspace/types/query-type";
-import type { BodyEntry } from "../../type";
+import type { BodyEntry } from "../../../../../type";
 import type { body as ApiBody } from "@workspace/types/body-type";
-import type { GetCookieEntry } from "../../type";
-import type { SetCookieEntry } from "../../type";
+import type { GetCookieEntry } from "../../../../../type";
+import type { SetCookieEntry } from "../../../../../type";
 import type { apiData } from "@workspace/types/api-type";
-import type { ErrorConfig } from "../../type";
+import type { ErrorConfig } from "../../../../../type";
 
 function parseErrorBody(error: ErrorConfig): ErrorConfig {
     if (typeof error.body !== "string" || error.body.trim() === "") return error;

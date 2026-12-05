@@ -2,7 +2,7 @@ import { AlertCircle, ChevronDown } from "lucide-react";
 import TextInput from "./TextInput";
 import TextArea from "./TextArea";
 import { useState } from "react";
-import { ErrorConfig } from "../../../type";
+import { ErrorConfig } from "../../../../../../type";
 import isValidErrorBody from "../../util/isValidErrorBody";
 
 export default function ErrorEditor({
