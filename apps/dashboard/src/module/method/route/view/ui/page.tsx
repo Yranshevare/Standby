@@ -156,7 +156,7 @@ export default function SpecificApi({
                         Edit Configuration
                     </Link>
 
-                    <DeleteButton method={apiData.method.toLocaleLowerCase() as Method}/>
+                    <DeleteButton method={apiData.method.toLocaleLowerCase() as Method} api={apiData.api} />
                 </div>
             </div>
 

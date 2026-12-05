@@ -3,14 +3,11 @@
 import { useContext } from "react";
 import { createContext } from "react";
 import { BodyEntry, GetCookieEntry, Method, QueryEntry, SetCookieEntry } from "../../type";
-import { query } from "@workspace/types/query-type";
-import { body } from "@workspace/types/body-type";
-import { getCookie, setCookie } from "@workspace/types/cookie-type";
 import { apiData } from "@workspace/types/api-type";
 import { bodyFieldsToRecord, getCookieFieldsToRecord, queryFieldsToRecord, setCookieFieldsToRecord } from "../util/fields-to-record";
 import readYaml from "@/lib/read-ymal";
-import { GET_PATH, POST_PATH, PUT_PATH, PATCH_PATH, DELETE_PATH } from "@workspace/util/constant";
 import { yamlSaver } from "@/lib/save-yaml";
+import { path } from "../../constant";
 
 type saveDataPropsType = {
     route: string;
@@ -32,14 +29,6 @@ type BuilderContextType = {
 };
 
 const BuilderContext = createContext<BuilderContextType>({} as BuilderContextType);
-
-const path = {
-    GET: GET_PATH,
-    POST: POST_PATH,
-    PUT: PUT_PATH,
-    PATCH: PATCH_PATH,
-    DELETE: DELETE_PATH,
-}
 
 export default function BuilderProvider({ children }: { children: React.ReactNode }) {
     async function writeData({
