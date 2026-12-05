@@ -18,15 +18,13 @@ import { Trash2, AlertTriangle, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { Method } from "../../type";
-import { useViewProvider } from "../provider/view-provider";
 import { useAllApi } from "@/module/all-api/provider/all-api";
 
 export default function DeleteButton({method, api}: {method: Method, api: string}) {
     const [open, setOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
-    const {deleteApiData} = useViewProvider();
-    const {refreshApis} = useAllApi()
+    const {refreshApis, deleteApiData} = useAllApi()
 
     const router = useRouter();
     async function handleDelete() {

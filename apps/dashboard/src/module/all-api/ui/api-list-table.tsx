@@ -2,6 +2,8 @@ import { DatabaseX, SquarePen } from "lucide-react";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { allowMethods } from "@workspace/types/dashboard";
+import DeleteButton from "./delete-button";
+import { Method } from "@/module/method/route/type";
 
 export default function ApiListTable({ api }: { api: { api: string; method: allowMethods }[] }) {
     const router = useRouter();
@@ -72,9 +74,10 @@ export default function ApiListTable({ api }: { api: { api: string; method: allo
                                         <SquarePen size={16} />
                                     </button>
 
-                                    <button className="p-2 cursor-pointer rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all">
+                                    {/* <button className="p-2 cursor-pointer rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all">
                                         <DatabaseX size={16} />
-                                    </button>
+                                    </button> */}
+                                    <DeleteButton method={item.method as Method} api={item.api} />
                                 </div>
                             </td>
                         </tr>

@@ -10,6 +10,9 @@ import { apiType } from "@workspace/types/api-type";
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
 import { GET_PATH, POST_PATH, PUT_PATH, PATCH_PATH, DELETE_PATH } from "@workspace/util/constant";
 import { allowMethods, apiListType } from "@workspace/types/dashboard";
+import { Method } from "@/module/method/route/type";
+import { yamlSaver } from "@/lib/save-yaml";
+import { path } from "@/module/method/route/constant";
 
 type contextType = {
     // api: { id: number; api: string; method: string }[];
@@ -21,6 +24,7 @@ type contextType = {
     apiList: apiListType;
     loading: boolean;
     refreshApis: () => Promise<void>;
+    deleteApiData: ({ method, api }: { method: Method; api: string }) => Promise<void>;
 };
 
 const allApiContext = createContext<contextType>({} as contextType);
@@ -133,6 +137,41 @@ export function AllApiProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
+    async function deleteApiData({ method, api }: { method: Method; api: string }) {
+        console.log("Delete API configuration", { method, api });
+        let apiList = null;
+        switch (method) {
+            case "get":
+                apiList = getApi;
+                break;
+            case "post":
+                apiList = postApi;
+                break;
+            case "put":
+                apiList = putApi;
+                break;
+            case "patch":
+                apiList = patchApi;
+                break;
+            case "delete":
+                apiList = deleteApi;
+                break;
+            default:
+                throw new Error(`Unsupported method: ${method}`);
+        }
+        if (!apiList[api]) {
+            throw new Error(`API configuration for ${method.toUpperCase()} ${api} does not exist.`);
+        }
+
+        try {
+            delete apiList[api];
+            await yamlSaver(path[method.toUpperCase() as keyof typeof path], apiList);
+        } catch (error) {
+            console.error(`Failed to delete API configuration for ${method.toUpperCase()} ${api}:`, error);
+            throw new Error(`Failed to delete API configuration for. check console for more details.`);
+        }
+    }
+
     useEffect(() => {
         refreshApis().catch((error) => {
             console.error("Failed to load API configuration:", error);
@@ -151,6 +190,7 @@ export function AllApiProvider({ children }: { children: ReactNode }) {
                 apiList,
                 loading,
                 refreshApis,
+                deleteApiData,
             }}
         >
             {children}
