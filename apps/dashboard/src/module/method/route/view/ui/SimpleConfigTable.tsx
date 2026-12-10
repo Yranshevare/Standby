@@ -41,7 +41,7 @@ function SimpleConfigTable({ data, type }: { data: Record<string, query>; type: 
                             </div>
                         )}
 
-                        {field.required && <ErrorDetails error={field.error} title="Required" />}
+                        {field.required && field.error ? <ErrorDetails error={field.error} title="Required" /> : null}
                         {field.type?.error && <ErrorDetails error={field.type.error} title="Type" />}
                     </div>
                 </div>

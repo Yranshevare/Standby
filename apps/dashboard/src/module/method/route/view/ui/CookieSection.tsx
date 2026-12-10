@@ -26,7 +26,7 @@ function CookieSection({ data, type }: { data: Record<string, any>; type: "get" 
 
                             {cookie.equals && <p className="text-xs text-blue-700 mt-2">Expected value: {JSON.stringify(cookie.equals.value)}</p>}
 
-                            <ErrorDetails error={cookie.error} title="Required"/>
+                            {cookie.required && cookie.error ? <ErrorDetails error={cookie.error} title="Required" /> : null}
                             {cookie.type?.error && <ErrorDetails error={cookie.type.error} title="Type" />}
                             {cookie.equals?.error && <ErrorDetails error={cookie.equals.error} title="Value" />}
                         </>
