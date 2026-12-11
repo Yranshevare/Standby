@@ -17,7 +17,7 @@ type bodyEqualsType = {
 type body = {
     type: bodyType;
     required: boolean;
-    error: bodyTypeError;
+    error?: bodyTypeError;
     equals?: bodyEqualsType;
 };
 

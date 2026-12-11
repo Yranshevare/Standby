@@ -16,7 +16,7 @@ type queryEqualsType = {
 type query = {
     type?: queryType;
     required: boolean;
-    error: queryErrorType;
+    error?: queryErrorType;
     equals?: queryEqualsType
 };
 

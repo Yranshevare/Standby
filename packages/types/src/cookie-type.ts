@@ -18,7 +18,7 @@ type getCookie = {
         error: cookieErrorType;
     },
     required: boolean
-    error: cookieErrorType
+    error?: cookieErrorType
     equals?: {
         value: any;
         error: cookieErrorType;
