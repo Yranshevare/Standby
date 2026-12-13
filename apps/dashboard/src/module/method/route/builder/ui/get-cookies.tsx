@@ -13,13 +13,13 @@ export default function GetCookies({
     setGetCookies,
     duplicateName,
     showErrorBodyValidation,
-    showRequiredBodyValidation,
+    showEmptyBodyValidation,
 }: {
     cookie: GetCookieEntry;
     setGetCookies: React.Dispatch<React.SetStateAction<GetCookieEntry[]>>;
     duplicateName: boolean;
     showErrorBodyValidation: boolean;
-    showRequiredBodyValidation: boolean;
+    showEmptyBodyValidation: boolean;
 }) {
     const cookieKey = cookie.key;
 
@@ -64,6 +64,7 @@ export default function GetCookies({
                 title="Type Error"
                 value={cookie.type?.error || makeError()}
                 showBodyValidationError={showErrorBodyValidation}
+                showEmptyBodyValidation={showEmptyBodyValidation && cookie.type?.error !== undefined}
                 onChange={(v) =>
                     setGetCookies((prev) =>
                         updateArrayField(prev, cookie.id, {
@@ -84,7 +85,7 @@ export default function GetCookies({
                     title="Required Validation Error"
                     value={cookie.error || makeError()}
                     showBodyValidationError={showErrorBodyValidation}
-                    showRequiredBodyValidation={showRequiredBodyValidation}
+                    showEmptyBodyValidation={showEmptyBodyValidation && cookie.error !== undefined}
                     onChange={(v) => setGetCookies((prev) => updateArrayField(prev, cookie.id, { ...cookie, error: v }))}
                 />
             )}
@@ -124,6 +125,7 @@ export default function GetCookies({
                             title="Equals Validation Error"
                             value={cookie.equals.error || makeError()}
                             showBodyValidationError={showErrorBodyValidation}
+                            showEmptyBodyValidation={showEmptyBodyValidation && cookie.equals.error !== undefined}
                             onChange={(v) =>
                                 setGetCookies((prev) =>
                                     updateArrayField(prev, cookie.id, {

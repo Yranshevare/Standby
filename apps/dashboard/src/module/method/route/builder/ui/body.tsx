@@ -19,7 +19,7 @@ type BodyProps = {
     duplicateName?: boolean;
     showDuplicateErrors?: boolean;
     showErrorBodyValidation?: boolean;
-    showRequiredBodyValidation?: boolean;
+    showEmptyBodyValidation?: boolean;
 };
 
 const fieldTypes: FieldType[] = ["string", "number", "boolean", "url", "json"];
@@ -31,7 +31,7 @@ export default function Body({
     duplicateName = false,
     showDuplicateErrors = false,
     showErrorBodyValidation = false,
-    showRequiredBodyValidation = false,
+    showEmptyBodyValidation = false,
 }: BodyProps) {
     const bodyKey = field.key;
     const nestedDuplicateKeys = duplicateFieldKeys(field.type.body || []);
@@ -113,6 +113,7 @@ export default function Body({
                 title="Data Type Error"
                 value={field.type.error}
                 showBodyValidationError={showErrorBodyValidation}
+                showEmptyBodyValidation={showEmptyBodyValidation && field.type.error !== undefined}
                 onChange={(v) =>
                     setBody((prev) =>
                         updateArrayField(prev, field.id, {
@@ -137,7 +138,7 @@ export default function Body({
                     title="Required Validation Error"
                     value={field.error}
                     showBodyValidationError={showErrorBodyValidation}
-                    showRequiredBodyValidation={showRequiredBodyValidation}
+                    showEmptyBodyValidation={showEmptyBodyValidation && field.error !== undefined}
                     onChange={(v) => setBody((prev) => updateArrayField(prev, field.id, { ...field, error: v }))}
                 />
             )}
@@ -184,6 +185,7 @@ export default function Body({
                             title="Equals Validation Error"
                             value={field.equals.error}
                             showBodyValidationError={showErrorBodyValidation}
+                            showEmptyBodyValidation={showEmptyBodyValidation && field.equals.error !== undefined}
                             onChange={(v) =>
                                 setBody((prev) =>
                                     updateArrayField(prev, field.id, {
@@ -225,7 +227,7 @@ export default function Body({
                                     duplicateName={nestedDuplicateKeys.has(nestedField.key)}
                                     showDuplicateErrors={showDuplicateErrors}
                                     showErrorBodyValidation={showErrorBodyValidation}
-                                    showRequiredBodyValidation={showRequiredBodyValidation}
+                                    showEmptyBodyValidation={showEmptyBodyValidation}
                                 />
                             ))}
                         </div>

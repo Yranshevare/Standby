@@ -13,13 +13,13 @@ export default function Query({
     setQuery,
     duplicateName,
     showErrorBodyValidation,
-    showRequiredBodyValidation,
+    showEmptyBodyValidation,
 }: {
     field: QueryEntry;
     setQuery: React.Dispatch<React.SetStateAction<QueryEntry[]>>;
     duplicateName: boolean;
     showErrorBodyValidation: boolean;
-    showRequiredBodyValidation: boolean;
+    showEmptyBodyValidation: boolean;
 }) {
     const queryKey = field.key;
 
@@ -69,6 +69,7 @@ export default function Query({
                 title="Type Validation Error"
                 value={field.type?.error || makeError()}
                 showBodyValidationError={showErrorBodyValidation}
+                showEmptyBodyValidation={showEmptyBodyValidation && field.type?.error !== undefined}
                 onChange={(v) =>
                     setQuery((prev) =>
                         updateArrayField(prev, field.id, {
@@ -89,7 +90,7 @@ export default function Query({
                     title="Required Validation Error"
                     value={field.error || makeError()}
                     showBodyValidationError={showErrorBodyValidation}
-                    showRequiredBodyValidation={showRequiredBodyValidation}
+                    showEmptyBodyValidation={showEmptyBodyValidation && field.error !== undefined}
                     onChange={(v) => setQuery((prev) => updateArrayField(prev, field.id, { ...field, error: v }))}
                 />
             )}
@@ -129,6 +130,7 @@ export default function Query({
                             title="Equals Validation Error"
                             value={field.equals.error || makeError()}
                             showBodyValidationError={showErrorBodyValidation}
+                            showEmptyBodyValidation={showEmptyBodyValidation && field.equals.error !== undefined}
                             onChange={(v) =>
                                 setQuery((prev) =>
                                     updateArrayField(prev, field.id, {

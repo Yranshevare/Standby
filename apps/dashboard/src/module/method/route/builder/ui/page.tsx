@@ -17,7 +17,14 @@ import GetCookies from "./get-cookies";
 import SetCookies from "./set-cookies";
 import Header from "./header";
 import Basic from "./basic";
-import { hasInvalidBodyErrorBody, hasInvalidGetCookieErrorBody, hasInvalidQueryErrorBody } from "../util/handle-invalid";
+import {
+    hasEmptyBodyErrorBody,
+    hasEmptyGetCookieErrorBody,
+    hasEmptyQueryErrorBody,
+    hasInvalidBodyErrorBody,
+    hasInvalidGetCookieErrorBody,
+    hasInvalidQueryErrorBody,
+} from "../util/handle-invalid";
 import { hasDuplicateBodyKeys, hasDuplicateKeys } from "../util/handle-duplicate";
 import { useBuilder } from "../provider/builder-provider";
 import { methods } from "../../../../../constant";
@@ -58,8 +65,8 @@ export default function Builder({
     const [responseJsonError, setResponseJsonError] = useState(false);
     const [showErrorBodyValidation, setShowErrorBodyValidation] = useState(false);
     const [jsonSubmitAttempt, setJsonSubmitAttempt] = useState(0);
-    const [showRequiredBodyValidation, setShowRequiredBodyValidation] = useState(false);
-    const [requiredBodySubmitAttempt, setRequiredBodySubmitAttempt] = useState(0);
+    const [showEmptyBodyValidation, setShowEmptyBodyValidation] = useState(false);
+    const [emptyBodySubmitAttempt, setEmptyBodySubmitAttempt] = useState(0);
 
     const [submitting, setSubmitting] = useState(false);
 
@@ -82,12 +89,12 @@ export default function Builder({
     }, [jsonSubmitAttempt]);
 
     useEffect(() => {
-        if (requiredBodySubmitAttempt === 0) return;
+        if (emptyBodySubmitAttempt === 0) return;
 
-        const errorBody = document.querySelector<HTMLElement>('[data-required-error-body="true"]');
+        const errorBody = document.querySelector<HTMLElement>('[data-empty-error-body="true"]');
         errorBody?.scrollIntoView({ behavior: "smooth", block: "center" });
         errorBody?.querySelector("textarea")?.focus({ preventScroll: true });
-    }, [requiredBodySubmitAttempt]);
+    }, [emptyBodySubmitAttempt]);
 
     useEffect(() => {
         let cancelled = false;
@@ -147,30 +154,14 @@ export default function Builder({
 
             // console.log(query[0].error?.body==="")
 
-            if (query.some((q) => q.required && q.error?.body === "")) {
-                setFormError("Query parameters with required fields must have a default value.");
-                setShowDuplicateErrors(true);
-                setDuplicateSubmitAttempt((attempt) => attempt + 1);
-                setShowRequiredBodyValidation(true);
-                setRequiredBodySubmitAttempt((attempt) => attempt + 1);
-                return;
-            }
-
-            if (body.some((b) => b.required && b.error?.body === "")) {
-                setFormError("Body parameters with required fields must have a default value.");
-                setShowDuplicateErrors(true);
-                setDuplicateSubmitAttempt((attempt) => attempt + 1);
-                setShowRequiredBodyValidation(true);
-                setRequiredBodySubmitAttempt((attempt) => attempt + 1);
-                return;
-            }
-
-            if (getCookies.some((g) => g.required && g.error?.body === "")) {
-                setFormError("Get cookies with required fields must have a default value.");
-                setShowDuplicateErrors(true);
-                setDuplicateSubmitAttempt((attempt) => attempt + 1);
-                setShowRequiredBodyValidation(true);
-                setRequiredBodySubmitAttempt((attempt) => attempt + 1);
+            if (
+                hasEmptyQueryErrorBody(query) ||
+                hasEmptyBodyErrorBody(body) ||
+                hasEmptyGetCookieErrorBody(getCookies)
+            ) {
+                setFormError("Error response body cannot be empty.");
+                setShowEmptyBodyValidation(true);
+                setEmptyBodySubmitAttempt((attempt) => attempt + 1);
                 return;
             }
 
@@ -282,7 +273,7 @@ export default function Builder({
                             setQuery={setQuery}
                             duplicateName={showDuplicateErrors && duplicateFieldKeys(query).has(field.key)}
                             showErrorBodyValidation={showErrorBodyValidation}
-                            showRequiredBodyValidation={showRequiredBodyValidation}
+                            showEmptyBodyValidation={showEmptyBodyValidation}
                         />
                     ))}
 
@@ -310,7 +301,7 @@ export default function Builder({
                             duplicateName={duplicateFieldKeys(body).has(field.key)}
                             showDuplicateErrors={showDuplicateErrors}
                             showErrorBodyValidation={showErrorBodyValidation}
-                            showRequiredBodyValidation={showRequiredBodyValidation}
+                            showEmptyBodyValidation={showEmptyBodyValidation}
                         />
                     ))}
 
@@ -340,7 +331,7 @@ export default function Builder({
                             setGetCookies={setGetCookies}
                             duplicateName={showDuplicateErrors && duplicateFieldKeys(getCookies).has(cookie.key)}
                             showErrorBodyValidation={showErrorBodyValidation}
-                            showRequiredBodyValidation={showRequiredBodyValidation}
+                            showEmptyBodyValidation={showEmptyBodyValidation}
                         />
                     ))}
 
