@@ -13,11 +13,13 @@ export default function Query({
     setQuery,
     duplicateName,
     showErrorBodyValidation,
+    showRequiredBodyValidation,
 }: {
     field: QueryEntry;
     setQuery: React.Dispatch<React.SetStateAction<QueryEntry[]>>;
     duplicateName: boolean;
     showErrorBodyValidation: boolean;
+    showRequiredBodyValidation: boolean;
 }) {
     const queryKey = field.key;
 
@@ -87,6 +89,7 @@ export default function Query({
                     title="Required Validation Error"
                     value={field.error || makeError()}
                     showBodyValidationError={showErrorBodyValidation}
+                    showRequiredBodyValidation={showRequiredBodyValidation}
                     onChange={(v) => setQuery((prev) => updateArrayField(prev, field.id, { ...field, error: v }))}
                 />
             )}

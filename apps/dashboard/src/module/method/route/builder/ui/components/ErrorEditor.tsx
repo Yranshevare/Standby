@@ -10,18 +10,24 @@ export default function ErrorEditor({
     value,
     onChange,
     showBodyValidationError = false,
+    showRequiredBodyValidation = false,
 }: {
     title: string;
     value: ErrorConfig;
     onChange: (value: ErrorConfig) => void;
     showBodyValidationError?: boolean;
+    showRequiredBodyValidation?: boolean;
 }) {
     const [expanded, setExpanded] = useState(false);
     const hasInvalidBody = showBodyValidationError && !isValidErrorBody(value.body);
-    const isExpanded = expanded || hasInvalidBody;
+    const hasEmptyRequiredBody = showRequiredBodyValidation && value.body === "";
+    const isExpanded = expanded || hasInvalidBody || hasEmptyRequiredBody;
 
     return (
-        <div className="border border-red-100 rounded-lg overflow-hidden bg-red-50/30">
+        <div
+            className="border border-red-100 rounded-lg overflow-hidden bg-red-50/30"
+            data-required-error-body={hasEmptyRequiredBody ? "true" : undefined}
+        >
             <button type="button" onClick={() => setExpanded(!isExpanded)} className="w-full flex items-center justify-between px-3 py-2.5 text-left">
                 <span className="flex items-center gap-2 text-xs font-semibold text-red-700">
                     <AlertCircle size={14} />
@@ -51,7 +57,13 @@ export default function ErrorEditor({
                         value={typeof value.body === "string" ? value.body : JSON.stringify(value.body ?? "", null, 2)}
                         onChange={(v) => onChange({ ...value, body: v })}
                         placeholder='{"message": "Invalid input"}'
-                        error={hasInvalidBody ? "Error response body must contain valid JSON." : undefined}
+                        error={
+                            hasEmptyRequiredBody
+                                ? "Error response body is required."
+                                : hasInvalidBody
+                                  ? "Error response body must contain valid JSON."
+                                  : undefined
+                        }
                     />
                 </div>
             )}

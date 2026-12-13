@@ -58,6 +58,8 @@ export default function Builder({
     const [responseJsonError, setResponseJsonError] = useState(false);
     const [showErrorBodyValidation, setShowErrorBodyValidation] = useState(false);
     const [jsonSubmitAttempt, setJsonSubmitAttempt] = useState(0);
+    const [showRequiredBodyValidation, setShowRequiredBodyValidation] = useState(false);
+    const [requiredBodySubmitAttempt, setRequiredBodySubmitAttempt] = useState(0);
 
     const [submitting, setSubmitting] = useState(false);
 
@@ -78,6 +80,14 @@ export default function Builder({
             block: "center",
         });
     }, [jsonSubmitAttempt]);
+
+    useEffect(() => {
+        if (requiredBodySubmitAttempt === 0) return;
+
+        const errorBody = document.querySelector<HTMLElement>('[data-required-error-body="true"]');
+        errorBody?.scrollIntoView({ behavior: "smooth", block: "center" });
+        errorBody?.querySelector("textarea")?.focus({ preventScroll: true });
+    }, [requiredBodySubmitAttempt]);
 
     useEffect(() => {
         let cancelled = false;
@@ -120,91 +130,124 @@ export default function Builder({
         setSubmitting(true);
         setFormError("");
 
-        // validating the data
-        let parsedResponse: any;
-
         try {
-            parsedResponse = JSON.parse(response);
-        } catch {
-            setFormError("Response must contain valid JSON.");
-            setResponseJsonError(true);
-            setJsonSubmitAttempt((attempt) => attempt + 1);
-            return;
-        }
+            // validating the data
+            let parsedResponse: any;
 
-        setResponseJsonError(false);
-
-        if (hasInvalidQueryErrorBody(query) || hasInvalidBodyErrorBody(body) || hasInvalidGetCookieErrorBody(getCookies)) {
-            setFormError("Error response bodies must contain valid JSON.");
-            setShowErrorBodyValidation(true);
-            setJsonSubmitAttempt((attempt) => attempt + 1);
-            return;
-        }
-
-        if (!route.trim()) {
-            setFormError("API route is required.");
-            return;
-        }
-
-        if (responseStatus < 100 || responseStatus > 599) {
-            setFormError("Enter a valid HTTP response status.");
-            return;
-        }
-
-        if ([query, getCookies, setCookies].some(hasDuplicateKeys) || hasDuplicateBodyKeys(body)) {
-            setFormError("Field names must be unique within each section.");
-            setShowDuplicateErrors(true);
-            setDuplicateSubmitAttempt((attempt) => attempt + 1);
-            return;
-        }
-
-        // If all validations pass, save the data
-        try {
-            await toast.promise(
-                (async () => {
-                    const data = {
-                        route,
-                        method,
-                        latency,
-                        response: parsedResponse,
-                        responseStatus,
-                        query,
-                        body,
-                        getCookies,
-                        setCookies,
-                    };
-
-                    // await new Promise((resolve) => setTimeout(resolve, 3000));
-
-                    if (initialData && originalMethod && originalRoute !== undefined) {
-                        await updateData({ ...data, originalMethod, originalRoute });
-                    } else {
-                        await saveData(data);
-                    }
-                })(),
-                {
-                    loading: "Saving configuration...",
-                    success: "Configuration saved successfully!",
-                    error: (error) => {
-                        console.error("Error saving configuration:", error);
-                        return "Error while saving configuration. Please check the console.";
-                    },
-                }
-            );
-
-            // Runs ONLY if saving succeeds
             try {
-                await refreshApis();
-            } catch (error) {
-                toast.add({
-                    type: "error",
-                    description: "Error while refreshing API list. Please check the console for more details.",
-                });
-                console.error("Error refreshing API list:", error);
+                parsedResponse = JSON.parse(response);
+            } catch {
+                setFormError("Response must contain valid JSON.");
+                setResponseJsonError(true);
+                setJsonSubmitAttempt((attempt) => attempt + 1);
+                return;
             }
-            router.push(`/${method}/${encodeURIComponent(route)}/view`);
+
+            setResponseJsonError(false);
+
+            // console.log(query[0].error?.body==="")
+
+            if (query.some((q) => q.required && q.error?.body === "")) {
+                setFormError("Query parameters with required fields must have a default value.");
+                setShowDuplicateErrors(true);
+                setDuplicateSubmitAttempt((attempt) => attempt + 1);
+                setShowRequiredBodyValidation(true);
+                setRequiredBodySubmitAttempt((attempt) => attempt + 1);
+                return;
+            }
+
+            if (body.some((b) => b.required && b.error?.body === "")) {
+                setFormError("Body parameters with required fields must have a default value.");
+                setShowDuplicateErrors(true);
+                setDuplicateSubmitAttempt((attempt) => attempt + 1);
+                setShowRequiredBodyValidation(true);
+                setRequiredBodySubmitAttempt((attempt) => attempt + 1);
+                return;
+            }
+
+            if (getCookies.some((g) => g.required && g.error?.body === "")) {
+                setFormError("Get cookies with required fields must have a default value.");
+                setShowDuplicateErrors(true);
+                setDuplicateSubmitAttempt((attempt) => attempt + 1);
+                setShowRequiredBodyValidation(true);
+                setRequiredBodySubmitAttempt((attempt) => attempt + 1);
+                return;
+            }
+
+            if (hasInvalidQueryErrorBody(query) || hasInvalidBodyErrorBody(body) || hasInvalidGetCookieErrorBody(getCookies)) {
+                setFormError("Error response bodies must contain valid JSON.");
+                setShowErrorBodyValidation(true);
+                setJsonSubmitAttempt((attempt) => attempt + 1);
+                return;
+            }
+
+            if (!route.trim()) {
+                setFormError("API route is required.");
+                return;
+            }
+
+            if (responseStatus < 100 || responseStatus > 599) {
+                setFormError("Enter a valid HTTP response status.");
+                return;
+            }
+
+            if ([query, getCookies, setCookies].some(hasDuplicateKeys) || hasDuplicateBodyKeys(body)) {
+                setFormError("Field names must be unique within each section.");
+                setShowDuplicateErrors(true);
+                setDuplicateSubmitAttempt((attempt) => attempt + 1);
+                return;
+            }
+
+            // If all validations pass, save the data
+            try {
+                await toast.promise(
+                    (async () => {
+                        const data = {
+                            route,
+                            method,
+                            latency,
+                            response: parsedResponse,
+                            responseStatus,
+                            query,
+                            body,
+                            getCookies,
+                            setCookies,
+                        };
+
+                        // await new Promise((resolve) => setTimeout(resolve, 3000));
+
+                        if (initialData && originalMethod && originalRoute !== undefined) {
+                            await updateData({ ...data, originalMethod, originalRoute });
+                        } else {
+                            await saveData(data);
+                        }
+                    })(),
+                    {
+                        loading: "Saving configuration...",
+                        success: "Configuration saved successfully!",
+                        error: (error) => {
+                            console.error("Error saving configuration:", error);
+                            return "Error while saving configuration. Please check the console.";
+                        },
+                    }
+                );
+
+                // Runs ONLY if saving succeeds
+                try {
+                    await refreshApis();
+                } catch (error) {
+                    toast.add({
+                        type: "error",
+                        description: "Error while refreshing API list. Please check the console for more details.",
+                    });
+                    console.error("Error refreshing API list:", error);
+                }
+                router.push(`/${method}/${encodeURIComponent(route)}/view`);
+            } catch (error) {
+                console.error("Operation failed:", error);
+            }
         } catch (error) {
-            console.error("Operation failed:", error);
+            console.log(error);
         } finally {
             setSubmitting(false);
         }
@@ -239,6 +282,7 @@ export default function Builder({
                             setQuery={setQuery}
                             duplicateName={showDuplicateErrors && duplicateFieldKeys(query).has(field.key)}
                             showErrorBodyValidation={showErrorBodyValidation}
+                            showRequiredBodyValidation={showRequiredBodyValidation}
                         />
                     ))}
 
@@ -266,6 +310,7 @@ export default function Builder({
                             duplicateName={duplicateFieldKeys(body).has(field.key)}
                             showDuplicateErrors={showDuplicateErrors}
                             showErrorBodyValidation={showErrorBodyValidation}
+                            showRequiredBodyValidation={showRequiredBodyValidation}
                         />
                     ))}
 
@@ -295,6 +340,7 @@ export default function Builder({
                             setGetCookies={setGetCookies}
                             duplicateName={showDuplicateErrors && duplicateFieldKeys(getCookies).has(cookie.key)}
                             showErrorBodyValidation={showErrorBodyValidation}
+                            showRequiredBodyValidation={showRequiredBodyValidation}
                         />
                     ))}
 

@@ -13,11 +13,13 @@ export default function GetCookies({
     setGetCookies,
     duplicateName,
     showErrorBodyValidation,
+    showRequiredBodyValidation,
 }: {
     cookie: GetCookieEntry;
     setGetCookies: React.Dispatch<React.SetStateAction<GetCookieEntry[]>>;
     duplicateName: boolean;
     showErrorBodyValidation: boolean;
+    showRequiredBodyValidation: boolean;
 }) {
     const cookieKey = cookie.key;
 
@@ -82,6 +84,7 @@ export default function GetCookies({
                     title="Required Validation Error"
                     value={cookie.error || makeError()}
                     showBodyValidationError={showErrorBodyValidation}
+                    showRequiredBodyValidation={showRequiredBodyValidation}
                     onChange={(v) => setGetCookies((prev) => updateArrayField(prev, cookie.id, { ...cookie, error: v }))}
                 />
             )}
