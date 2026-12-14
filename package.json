@@ -6,6 +6,8 @@
         "dev": "turbo run dev",
         "dev:api": "turbo run dev --filter=api",
         "dev:ui": "turbo run dev --filter=dashboard",
+        "dev:init":"bun run --filter commands standby",
+        "standby": "bun run apps/commands/src/index.ts",
         "lint": "turbo run lint",
         "format": "prettier --write \"**/*.{ts,tsx,md}\"",
         "check-types": "turbo run check-types"

@@ -38,4 +38,5 @@ yarn-error.log*
 *.pem
 
 .dummy
+.standby1
 .standby
