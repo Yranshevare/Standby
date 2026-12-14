@@ -1,4 +1,4 @@
-const DUMMY_PATH = "../../.dummy";
+const DUMMY_PATH = "../../.standby";
 
 const CONFIG_PATH = `${DUMMY_PATH}/config.yml`;
 
