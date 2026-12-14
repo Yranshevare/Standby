@@ -1,10 +1,11 @@
-/* 
+/*
 ============================================================
-this context provider is used at @/app/(frontend)/layout.tsx
-=============================================================
+This context provider is used at @/app/(frontend)/layout.tsx
+============================================================
 */
 
 "use client";
+
 import readYaml from "@/lib/read-ymal";
 import { apiType } from "@workspace/types/api-type";
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
@@ -15,7 +16,6 @@ import { yamlSaver } from "@/lib/save-yaml";
 import { path } from "@/constant";
 
 type contextType = {
-    // api: { id: number; api: string; method: string }[];
     getApi: apiType;
     postApi: apiType;
     putApi: apiType;
@@ -29,40 +29,28 @@ type contextType = {
 
 const allApiContext = createContext<contextType>({} as contextType);
 
-// const api = [
-//     {
-//         id: 1,
-//         api: "/api/users",
-//         method: "GET",
-//     },
-//     {
-//         id: 2,
-//         api: "/api/users",
-//         method: "GET",
-//     },
-//     {
-//         id: 3,
-//         api: "/api/users",
-//         method: "GET",
-//     },
-//     {
-//         id: 4,
-//         api: "/api/users",
-//         method: "GET",
-//     },
-// ];
-
 export function AllApiProvider({ children }: { children: ReactNode }) {
     const [getApi, setGetApi] = useState<apiType>({} as apiType);
     const [postApi, setPostApi] = useState<apiType>({} as apiType);
     const [putApi, setPutApi] = useState<apiType>({} as apiType);
     const [patchApi, setPatchApi] = useState<apiType>({} as apiType);
     const [deleteApi, setDeleteApi] = useState<apiType>({} as apiType);
-    const [apiList, setApiList] = useState<apiListType>({} as apiListType);
+
+    const [apiList, setApiList] = useState<apiListType>({
+        get: [],
+        post: [],
+        put: [],
+        patch: [],
+        delete: [],
+        all: [],
+    });
+
     const [loading, setLoading] = useState(true);
 
+    // Refresh all API configurations
     const refreshApis = useCallback(async () => {
         setLoading(true);
+
         try {
             const [getApiData, postApiData, putApiData, patchApiData, deleteApiData] = await Promise.all([
                 readYaml(GET_PATH),
@@ -72,74 +60,58 @@ export function AllApiProvider({ children }: { children: ReactNode }) {
                 readYaml(DELETE_PATH),
             ]);
 
-            setPostApi(postApiData);
-            setPutApi(putApiData);
-            setPatchApi(patchApiData);
-            setDeleteApi(deleteApiData);
-            setGetApi(getApiData);
+            // Handle empty YAML files
+            const apiData = {
+                get: getApiData ?? {},
+                post: postApiData ?? {},
+                put: putApiData ?? {},
+                patch: patchApiData ?? {},
+                delete: deleteApiData ?? {},
+            };
 
-            const apiListData: apiListType = { get: [], post: [], put: [], patch: [], delete: [], all: [] };
+            setGetApi(apiData.get);
+            setPostApi(apiData.post);
+            setPutApi(apiData.put);
+            setPatchApi(apiData.patch);
+            setDeleteApi(apiData.delete);
 
-            Object.entries(getApiData).forEach(([key, value]) => {
-                apiListData.all.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-                apiListData.get.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-            });
-            Object.entries(postApiData).forEach(([key, value]) => {
-                apiListData.all.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-                apiListData.post.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-            });
-            Object.entries(putApiData).forEach(([key, value]) => {
-                apiListData.all.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-                apiListData.put.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-            });
-            Object.entries(patchApiData).forEach(([key, value]) => {
-                apiListData.all.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-                apiListData.patch.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-            });
-            Object.entries(deleteApiData).forEach(([key, value]) => {
-                apiListData.all.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
-                });
-                apiListData.delete.push({
-                    api: key,
-                    method: value.method.toLowerCase() as allowMethods,
+            // Generate API list dynamically
+            const apiListData: apiListType = {
+                get: [],
+                post: [],
+                put: [],
+                patch: [],
+                delete: [],
+                all: [],
+            };
+
+            (Object.entries(apiData) as [Method, apiType][]).forEach(([method, data]) => {
+                Object.entries(data).forEach(([key, value]) => {
+                    const item = {
+                        api: key,
+                        method: value.method.toLowerCase() as allowMethods,
+                    };
+
+                    apiListData[method].push(item);
+                    apiListData.all.push(item);
                 });
             });
 
             setApiList(apiListData);
+        } catch (error) {
+            console.error("Failed to refresh API configurations:", error);
+            throw error;
         } finally {
             setLoading(false);
         }
     }, []);
 
-    async function deleteApiData({ method, api }: { method: Method; api: string }) {
+    // Delete API configuration
+    const deleteApiData = async ({ method, api }: { method: Method; api: string }) => {
         console.log("Delete API configuration", { method, api });
-        let apiList = null;
+
+        let apiList: apiType;
+
         switch (method) {
             case "get":
                 apiList = getApi;
@@ -159,18 +131,27 @@ export function AllApiProvider({ children }: { children: ReactNode }) {
             default:
                 throw new Error(`Unsupported method: ${method}`);
         }
+
         if (!apiList[api]) {
             throw new Error(`API configuration for ${method.toUpperCase()} ${api} does not exist.`);
         }
 
         try {
-            delete apiList[api];
-            await yamlSaver(path[method.toUpperCase() as keyof typeof path], apiList);
+            // Avoid directly mutating React state
+            const updatedApiList = { ...apiList };
+            delete updatedApiList[api];
+
+            // Save updated configuration
+            await yamlSaver(path[method.toUpperCase() as keyof typeof path], updatedApiList);
+
+            // Refresh context after successful deletion
+            await refreshApis();
         } catch (error) {
             console.error(`Failed to delete API configuration for ${method.toUpperCase()} ${api}:`, error);
-            throw new Error(`Failed to delete API configuration for. check console for more details.`);
+
+            throw new Error(`Failed to delete API configuration. Check console for more details.`);
         }
-    }
+    };
 
     useEffect(() => {
         refreshApis().catch((error) => {
@@ -181,7 +162,6 @@ export function AllApiProvider({ children }: { children: ReactNode }) {
     return (
         <allApiContext.Provider
             value={{
-                // api,
                 getApi,
                 postApi,
                 putApi,
